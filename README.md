@@ -1,0 +1,259 @@
+<div align="center">
+
+<img src="assets/chat-demo.gif" width="720" alt="Cora quizzing a student, setting a reminder and answering live"/>
+
+# Cora: a personal AI assistant for study, interviews and everyday life
+
+**Talk to it or type to it: it explains, quizzes, plans your study, runs a spoken mock interview with a strict report card, plays music, sets reminders and keeps an eye on the study website it runs. Cora is the sub-agent of [Harvey](https://github.com/PushkarSingh0074/Harvey).**
+
+### [▶ Try the live demo](https://cora-demo.cora-worker.workers.dev)
+
+*The real Cora interface, in any browser on any PC or phone. 10 minutes and 50 requests per visit, with no sign-up.*
+
+![Cloudflare Workers](https://img.shields.io/badge/cloud-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-React-3178C6?logo=typescript&logoColor=white)
+![Rust](https://img.shields.io/badge/PC%20app-Tauri%20%2F%20Rust-000000?logo=rust&logoColor=white)
+![Kotlin](https://img.shields.io/badge/phone-Android%20%2F%20Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-324%20passing-brightgreen)
+![Cost](https://img.shields.io/badge/running%20cost-%E2%82%B90%20(free%20tiers)-brightgreen)
+
+</div>
+
+> **This is a showcase repository.** The source code is private and **available for review on request** (contact details at the end).
+
+---
+
+## Contents
+
+- [What Cora is](#what-cora-is)
+- [See it working](#see-it-working)
+- [What it can do](#what-it-can-do)
+- [Interview practice](#interview-practice)
+- [How it works](#how-it-works)
+- [The model router](#the-model-router)
+- [Voice](#voice)
+- [Security model](#security-model)
+- [Cora and Harvey](#cora-and-harvey)
+- [The live demo: how it stays safe](#the-live-demo-how-it-stays-safe)
+- [Numbers](#numbers)
+- [Tech stack](#tech-stack)
+
+---
+
+## What Cora is
+
+Cora is a personal assistant built as a small system, not a chat window:
+
+- **A brain in the cloud.** It runs on Cloudflare's edge, is always on, and is the same Cora from every device.
+- **A browser app** that works on any computer, tablet or phone, and adapts to each: a rail and side panel on wide screens, a bottom bar on phones.
+- **A PC tray app.** A floating ring, a Right Alt talk key, music ducking while it speaks, and native actions such as opening apps and media keys.
+- **An Android app.** A home-screen widget, a talk button that can be the phone's assistant, a floating bubble, native recording and torch, volume and app control.
+- **A Telegram bot** with the same Cora behind it.
+- **Harvey, its supervisor.** Harvey is the owner's main assistant; Cora is its sub-agent for study, interviews, the study website and the phone.
+
+Everything runs on **free tiers**: the cost of running Cora is ₹0.
+
+<p align="center"><img src="assets/home.jpg" alt="Cora's home screen: quick actions, an approval waiting, and the daily brief"/></p>
+
+---
+
+## See it working
+
+**Ask, and it acts.** The GIF at the top shows a polity quiz, a reminder that pops up when due, and the quiz carrying on. The demo opens with this start screen:
+
+<p align="center"><img src="assets/start.jpg" alt="The live demo's start screen"/></p>
+
+| Chat with live tools | Music in the built-in player |
+|---|---|
+| <img src="assets/chat.jpg" alt="Chat"/> | <img src="assets/music.jpg" alt="Music player"/> |
+
+| Spoken interview with an answer coach | Strict interview report card |
+|---|---|
+| <img src="assets/interview.jpg" alt="Interview with the answer coach"/> | <img src="assets/report-card.jpg" alt="Interview report card"/> |
+
+| Work: the study website at a glance | Skills and memory |
+|---|---|
+| <img src="assets/work.jpg" alt="Work tab with visits per day"/> | <img src="assets/skills.jpg" alt="Skills and memory"/> |
+
+**On the phone:** the same app, sized for one hand.
+
+<p align="center">
+  <img src="assets/phone-home.jpg" width="260" alt="Cora on a phone: Home"/>
+  &nbsp;&nbsp;
+  <img src="assets/phone-chat.jpg" width="260" alt="Cora on a phone: Chat"/>
+</p>
+
+<sub>Screenshots are from the public demo, so the study website's numbers, mail and memories are sample data.</sub>
+
+---
+
+## What it can do
+
+| Area | What Cora does |
+|---|---|
+| **Study help** | Explains any topic simply, quizzes you one question at a time, builds study plans and tracks topics with dates, for UPSC, SSC, NEET, JEE, GATE or any exam |
+| **Interview practice** | A spoken mock interview: one question at a time, follow-ups on vague answers, a live answer coach and a strict report card ([details](#interview-practice)) |
+| **Daily brief** | At a time you choose: your plan, only the mail that matters (with a one-line gist each), the study website's numbers and the news, read aloud in full |
+| **Live information** | Weather, news by topic, web search, Wikipedia, dictionary, currency, and reading any web page |
+| **Music** | Finds and plays songs, videos and playlists in its own player; pause, next and volume by voice, answered instantly |
+| **Your day** | Reminders that pop up and are spoken, notes, recurring tasks and memory of lasting facts about you |
+| **Google** | Gmail (important senders first, ignored senders left out) and Google Calendar; replies are drafted, and sending needs approval |
+| **The study website** | Visits today, yesterday, 7 and 30 days, users, sign-ups, errors and reports; what students ask for that the notes don't cover yet; drafts to review and publish (with approval); uploading new notes |
+| **Devices** | Open apps, media keys and volume on the PC; torch, apps and voice on the phone |
+
+---
+
+## Interview practice
+
+The interview is Cora's strongest feature, and it works for anyone in the demo:
+
+- **One question at a time**, spoken aloud. Cora reacts briefly to your answer, then asks the next one, and digs deeper when an answer is vague ("Can you give a concrete example?").
+- **No repeats.** In the full Cora every question already asked is checked in code, both by wording and by topic, so it never asks about your daily routine three times; the demo keeps the list of asked questions in the interviewer's instructions.
+- **Answer coach.** While you think, a side panel suggests a strong answer and, after you reply, rates it 1 to 5 with one concrete tip.
+- **Strict report card.** Delivery is measured in code: words, speaking pace against the ideal 120 to 160 words a minute, filler words and stutters. Content, clarity, structure and confidence are scored by a model under a strict rubric where an average answer is 5 out of 10. You get a verdict and three things to fix.
+- **Hands-free.** It listens until a 3-second pause, re-listens if it heard nothing, and never starts recording after the report or an error. Typing is always an option.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Devices
+        PC[PC tray app<br/>Tauri / Rust<br/>ring, Right Alt,<br/>native actions]
+        PH[Android app<br/>Kotlin<br/>widget, bubble, assistant]
+        WB[Web app<br/>React, any browser]
+        TG[Telegram bot]
+    end
+    subgraph Cloud["Cloudflare edge (free tier)"]
+        W[Worker<br/>API, sign-in, approvals]
+        DO[Durable Object 'Brain'<br/>agent loop]
+        D1[(D1<br/>messages, memories,<br/>tasks, audit)]
+        KV[(KV<br/>settings, app builds)]
+        CR[Cron, every minute<br/>reminders, brief, health,<br/>encrypted backups]
+        RT[Model router]
+    end
+    subgraph Models["Free model providers"]
+        G[Groq ×2]
+        GM[Gemini]
+        CB[Cerebras]
+        OR[OpenRouter / GitHub Models]
+        WA[Workers AI]
+    end
+    PP[Study website API]
+    HV[Harvey<br/>supervisor]
+
+    PC --> W
+    PH --> W
+    WB --> W
+    TG --> W
+    W --> DO
+    DO --> D1
+    W --> KV
+    CR --> DO
+    DO --> RT
+    RT --> G & GM & CB & OR & WA
+    DO --> PP
+    HV -- private service binding,<br/>shared secret --> W
+```
+
+**A request's path:**
+
+1. **Instant answers.** Pause, next, volume, "open Notepad", the time and "take my interview" are handled by code in well under a second, with no model call.
+2. **Classification.** The request is sorted into a lane (fast, main, deep or private), so different kinds of work start on different accounts.
+3. **Picking tools.** Only the tool groups the request needs are offered, which keeps prompts small and answers fast.
+4. **The agent loop.** The model calls tools, Cora runs them and returns the results for a few steps, and the answer streams back word by word.
+5. **Honesty checks.** Cora never claims an action happened unless a tool result says so, and a tool call a model writes as text is caught and run instead of shown.
+
+---
+
+## The model router
+
+Cora uses **only free model tiers**, across several providers and accounts. The router makes that dependable:
+
+- **Health scores:** speed, recent failures and quota use decide which model is tried first.
+- **Cooldowns:** a rate limit puts that model aside for exactly as long as the provider asks.
+- **Fallback:** one busy provider never fails a request; the next one answers.
+- **Private lane:** requests carrying memories or chat history only go to providers that don't train on prompts.
+- **Gemini thought signatures** are kept and sent back with tool calls.
+- **A model check** in the Control screen names any model a provider has retired.
+
+---
+
+## Voice
+
+| | |
+|---|---|
+| **Talk** | Right Alt on the PC (the mic opens on key down), the talk button anywhere, or the phone's assistant button |
+| **Speech to text** | Whisper large-v3 on Groq, with caption junk ("subtitles by…") stripped |
+| **Voice** | A natural neural voice, with the device's own voice as a fallback |
+| **While talking** | Other apps' audio is lowered on the PC, then restored |
+| **States** | Idle, listening, thinking and speaking, shown by the ring everywhere |
+
+---
+
+## Security model
+
+- **One owner.** Sign-in is with Google for a single allowed account. Phones pair with a short-lived code and hold their own token.
+- **Risk levels per tool**, decided by code, never by the model: *read* runs directly, *draft* prepares without sending, and *public* actions (sending mail, publishing a page) always raise an **approval card**.
+- **The untrusted-content rule.** Once a turn has read outside text (a web page, an email), sending and raw links are refused for the rest of that turn, so a page can't instruct Cora to act.
+- **No keys in code.** Every key is a platform secret; the repository holds names only.
+- **Encrypted backups** of the database, made by the cron job.
+- **Audit log** of every turn and tool call, with time, outcome and duration.
+
+---
+
+## Cora and Harvey
+
+[Harvey](https://github.com/PushkarSingh0074/Harvey) is the owner's main assistant; Cora is its sub-agent:
+
+- **Harvey supervises Cora over a private service binding** with a shared secret, never across the public internet.
+- When Harvey is asked about the study website or interview practice, it **asks Cora** and answers from Cora's reply.
+- Harvey's **Cora tab** shows Cora's health (turns, failures, builds, devices, models) and its activity, with no message text.
+- **A wrong key is refused and logged** as a security event; after 10 wrong keys in a minute, Cora stops answering for that minute. Harvey reports these attempts.
+
+---
+
+## The live demo: how it stays safe
+
+The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built in demo mode and served by a small separate Worker:
+
+- **The real thing where possible:** chat, voice in and out, study help, the interview with its coach and report card, weather, news, search, Wikipedia, currency, music, reminders and notes.
+- **Sample data where a stranger mustn't reach the owner's things:** the study website's numbers, mail, calendar, memories and a virtual phone. Each answer says so.
+- **Isolation:**
+  - Your chat, interview, notes and reminders stay **in your browser**.
+  - The demo runs in its own instance and can't read Cora's own data.
+  - Visitors' addresses are kept only as a salted daily hash.
+- **Limits:** 10 minutes and 50 requests a session, 3 sessions a day per visitor, a daily cap for all visitors, and its own share of the voice. It uses its own model share first, so visitors don't slow the owner's Cora.
+
+---
+
+## Numbers
+
+| | |
+|---|---|
+| **Tools** | 46 agent tools, plus instant code paths for media, volume, apps and the time |
+| **Devices** | PC (Windows), Android phone and tablet, any browser and Telegram |
+| **Models** | 6 free providers, health-scored routing with fallback |
+| **Tests** | 324 automated tests (Vitest); every tool is tested against a faked provider reply |
+| **Updates** | The PC and phone apps build in CI and install updates by themselves when you're away |
+| **Running cost** | ₹0 (free tiers only) |
+
+---
+
+## Tech stack
+
+**Cloud:** `Cloudflare Workers` · `Durable Objects` · `D1` · `KV` · `Workers AI` · `TypeScript` · `Vitest`
+**Apps:** `React` · `Vite` · `Tauri 2 (Rust, Win32 APIs)` · `Android (Kotlin, PackageInstaller self-update)`
+**Models:** `Groq (gpt-oss, Whisper large-v3)` · `Google Gemini` · `Cerebras` · `OpenRouter` · `GitHub Models` · `Llama 3.3 on Workers AI`
+**Delivery:** `GitHub Actions` (PC and phone builds) · self-hosted update channel
+
+---
+
+## Author
+
+**Pushkar Singh**, B.Tech CSE (Data Science) '27, Galgotias College of Engineering and Technology
+
+- Portfolio: https://pushkarsingh0074.github.io/Portfolio/
+- LinkedIn: https://www.linkedin.com/in/pushkar-singh-048458285/
+- Email: hks20071979@gmail.com
