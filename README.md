@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/chat-demo.gif" width="720" alt="Cora quizzing a student, setting a reminder and answering live"/>
+<img src="assets/ring-live.gif" width="300" alt="Cora's ring, live"/>
 
 # Cora: a personal AI assistant for study, interviews and everyday life
 
@@ -37,6 +37,7 @@
 - [The live demo: how it stays safe](#the-live-demo-how-it-stays-safe)
 - [Numbers](#numbers)
 - [Tech stack](#tech-stack)
+- [History](#history)
 
 ---
 
@@ -53,37 +54,41 @@ Cora is a personal assistant built as a small system, not a chat window:
 
 Everything runs on **free tiers**: the cost of running Cora is ₹0.
 
-<p align="center"><img src="assets/home.jpg" alt="Cora's home screen: quick actions, an approval waiting, and the daily brief"/></p>
+<p align="center"><img src="assets/home.png" alt="Cora's home screen: quick actions, an approval waiting, and the daily brief"/></p>
 
 ---
 
 ## See it working
 
-**Ask, and it acts.** The GIF at the top shows a polity quiz, a reminder that pops up when due, and the quiz carrying on. The demo opens with this start screen:
+**Ask, and it acts.** Study help that corrects a wrong answer, then a reminder that pops up when due, all in one conversation:
 
-<p align="center"><img src="assets/start.jpg" alt="The live demo's start screen"/></p>
+<p align="center"><img src="assets/chat-demo.gif" width="820" alt="Cora explains Article 21, corrects a quiz answer and sets a reminder"/></p>
 
 | Chat with live tools | Music in the built-in player |
 |---|---|
-| <img src="assets/chat.jpg" alt="Chat"/> | <img src="assets/music.jpg" alt="Music player"/> |
+| <img src="assets/chat.png" alt="Chat"/> | <img src="assets/music.png" alt="Music player"/> |
 
-| Spoken interview with an answer coach | Strict interview report card |
+| Spoken mock interview with an answer coach | Strict interview report card |
 |---|---|
-| <img src="assets/interview.jpg" alt="Interview with the answer coach"/> | <img src="assets/report-card.jpg" alt="Interview report card"/> |
+| <img src="assets/interview.png" alt="Interview with the answer coach"/> | <img src="assets/report-card.png" alt="Interview report card"/> |
 
 | Work: the study website at a glance | Skills and memory |
 |---|---|
-| <img src="assets/work.jpg" alt="Work tab with visits per day"/> | <img src="assets/skills.jpg" alt="Skills and memory"/> |
+| <img src="assets/work.png" alt="Work tab with visits per day"/> | <img src="assets/skills.png" alt="Skills and memory"/> |
+
+| Control: accounts, phone pairing and settings | The live demo's start screen |
+|---|---|
+| <img src="assets/control.png" alt="Control"/> | <img src="assets/start.png" alt="Demo start screen"/> |
 
 **On the phone:** the same app, sized for one hand.
 
 <p align="center">
-  <img src="assets/phone-home.jpg" width="260" alt="Cora on a phone: Home"/>
+  <img src="assets/phone-home.png" width="260" alt="Cora on a phone: Home"/>
   &nbsp;&nbsp;
-  <img src="assets/phone-chat.jpg" width="260" alt="Cora on a phone: Chat"/>
+  <img src="assets/phone-chat.png" width="260" alt="Cora on a phone: Chat"/>
 </p>
 
-<sub>Screenshots are from the public demo, so the study website's numbers, mail and memories are sample data.</sub>
+<sub>Screenshots are from the public demo, so the study website's numbers, mail, accounts and memories are sample data.</sub>
 
 ---
 
@@ -190,6 +195,10 @@ Cora uses **only free model tiers**, across several providers and accounts. The 
 | **While talking** | Other apps' audio is lowered on the PC, then restored |
 | **States** | Idle, listening, thinking and speaking, shown by the ring everywhere |
 
+Cora's ring shows every state: on the PC as a floating ring, in the app as the centrepiece, and amber when an approval is waiting.
+
+<p align="center"><img src="assets/ring-states.png" alt="Cora's ring states: idle, listening, thinking, speaking, approval and offline"/></p>
+
 ---
 
 ## Security model
@@ -247,6 +256,11 @@ The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built
 **Apps:** `React` · `Vite` · `Tauri 2 (Rust, Win32 APIs)` · `Android (Kotlin, PackageInstaller self-update)`
 **Models:** `Groq (gpt-oss, Whisper large-v3)` · `Google Gemini` · `Cerebras` · `OpenRouter` · `GitHub Models` · `Llama 3.3 on Workers AI`
 **Delivery:** `GitHub Actions` (PC and phone builds) · self-hosted update channel
+
+## History
+
+- **v1 (Nov 2026):** the cloud brain, the free-model router, the web app, the PC tray app and the Telegram bot, with study help, reminders, music and the daily brief.
+- **v2 (Dec 2026):** the Android app with widget and bubble, the spoken mock interview with its coach and report card, the study website's Work tab, Cora as Harvey's supervised sub-agent, and the public demo.
 
 ---
 
