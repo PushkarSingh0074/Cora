@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ring-live.gif" width="300" alt="Cora's ring, live"/>
+<img src="assets/ring-live.gif" width="300" alt="Cora's ring cycling through its states: idle, listening, thinking, speaking, approval and music"/>
 
 # Cora: a personal AI assistant for study, interviews and everyday life
 
