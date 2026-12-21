@@ -4,7 +4,7 @@
 
 # Cora: a personal AI assistant for study, interviews and everyday life
 
-**Talk to it or type to it: it explains, quizzes, plans your study, runs a spoken mock interview with a strict report card, plays music, sets reminders and keeps an eye on the study website it runs. Cora is the sub-agent of [Harvey](https://github.com/PushkarSingh0074/Harvey).**
+**Talk to it or type to it: it explains, quizzes, plans your study, runs a spoken mock interview with a strict report card, plays music, sets reminders, checks websites and keeps an eye on the study website it runs. Cora is the sub-agent of [Harvey](https://github.com/PushkarSingh0074/Harvey).**
 
 ### [▶ Try the live demo](https://cora-demo.cora-worker.workers.dev)
 
@@ -14,7 +14,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-React-3178C6?logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/PC%20app-Tauri%20%2F%20Rust-000000?logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/phone-Android%20%2F%20Kotlin-7F52FF?logo=kotlin&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-324%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-349%20passing-brightgreen)
 ![Cost](https://img.shields.io/badge/running%20cost-%E2%82%B90%20(free%20tiers)-brightgreen)
 
 </div>
@@ -29,6 +29,7 @@
 - [See it working](#see-it-working)
 - [What it can do](#what-it-can-do)
 - [Interview practice](#interview-practice)
+- [Accessibility](#accessibility)
 - [How it works](#how-it-works)
 - [The model router](#the-model-router)
 - [Voice](#voice)
@@ -72,7 +73,7 @@ Everything runs on **free tiers**: the cost of running Cora is ₹0.
 |---|---|
 | <img src="assets/interview.png" alt="Interview with the answer coach"/> | <img src="assets/report-card.png" alt="Interview report card"/> |
 
-| Work: the study website at a glance | Skills and memory |
+| Work (full Cora): the study website at a glance | Skills and memory |
 |---|---|
 | <img src="assets/work.png" alt="Work tab with visits per day"/> | <img src="assets/skills.png" alt="Skills and memory"/> |
 
@@ -88,7 +89,7 @@ Everything runs on **free tiers**: the cost of running Cora is ₹0.
   <img src="assets/phone-chat.png" width="260" alt="Cora on a phone: Chat"/>
 </p>
 
-<sub>Screenshots are from the public demo, so the study website's numbers, mail, accounts and memories are sample data.</sub>
+<sub>Screenshots use sample data: no real numbers, mail, accounts or memories are shown. In the public demo the Work tab is a live website health check instead.</sub>
 
 ---
 
@@ -104,6 +105,7 @@ Everything runs on **free tiers**: the cost of running Cora is ₹0.
 | **Your day** | Reminders that pop up and are spoken, notes, recurring tasks and memory of lasting facts about you |
 | **Google** | Gmail (important senders first, ignored senders left out) and Google Calendar; replies are drafted, and sending needs approval |
 | **The study website** | Visits today, yesterday, 7 and 30 days, users, sign-ups, errors and reports; what students ask for that the notes don't cover yet; drafts to review and publish (with approval); uploading new notes |
+| **Website health** | Checks whether any public website is up and how fast it answers, with response-time charts |
 | **Devices** | Open apps, media keys and volume on the PC; torch, apps and voice on the phone |
 
 ---
@@ -112,11 +114,25 @@ Everything runs on **free tiers**: the cost of running Cora is ₹0.
 
 The interview is Cora's strongest feature, and it works for anyone in the demo:
 
+- **Starts like a real interviewer.** It first asks which role you're preparing for and your level, asks one short follow-up about your background, and then the interview proper begins, aimed at that role.
+- **A real panel's mix.** Questions rotate between your resume and projects (probed one level deeper: a design choice, a trade-off, what broke), grounded technical fundamentals that aren't on your resume, and behavioural questions answered in the STAR shape. A wrong technical answer is corrected in one line.
+- **Fast.** Each turn is a single model call, about a second and a half. Filler-only answers ("um") get "I didn't catch that" with no model call, and lasting facts are saved in the background after the reply.
 - **One question at a time**, spoken aloud. Cora reacts briefly to your answer, then asks the next one, and digs deeper when an answer is vague ("Can you give a concrete example?").
 - **No repeats.** In the full Cora every question already asked is checked in code, both by wording and by topic, so it never asks about your daily routine three times; the demo keeps the list of asked questions in the interviewer's instructions.
 - **Answer coach.** While you think, a side panel suggests a strong answer and, after you reply, rates it 1 to 5 with one concrete tip.
 - **Strict report card.** Delivery is measured in code: words, speaking pace against the ideal 120 to 160 words a minute, filler words and stutters. Content, clarity, structure and confidence are scored by a model under a strict rubric where an average answer is 5 out of 10. You get a verdict and three things to fix.
 - **Hands-free.** It listens until a 3-second pause, re-listens if it heard nothing, and never starts recording after the report or an error. Typing is always an option.
+
+---
+
+## Accessibility
+
+Every setting is saved on Cora's server, so the PC app, the phone app and the website all follow it:
+
+- **Text size** from 85% to 160%, with layouts that reflow at every width from phone to wide desktop.
+- **High contrast**, **reduce motion** (the ring and all decorative animation stop) and a **dyslexia-friendly** font with wider letter and line spacing.
+- **Colour-blind-safe status colours** (blue and orange instead of green and red), and every status also has a word or an icon.
+- **Full keyboard use** with a visible focus ring, screen-reader names on every control, and captions and a transcript for everything Cora says.
 
 ---
 
@@ -180,6 +196,8 @@ Cora uses **only free model tiers**, across several providers and accounts. The 
 - **Cooldowns:** a rate limit puts that model aside for exactly as long as the provider asks.
 - **Fallback:** one busy provider never fails a request; the next one answers.
 - **Private lane:** requests carrying memories or chat history only go to providers that don't train on prompts.
+- **Background lane:** work done after a reply (chat summaries, saving facts, the answer coach) runs on Workers AI first, so it never competes with live answers for the shared free quotas.
+- **No call when code can answer:** the time, the date, sums like "15% of 2400", media keys and the interview's opening line never reach a model.
 - **Gemini thought signatures** are kept and sent back with tool calls.
 - **A model check** in the Control screen names any model a provider has retired.
 
@@ -228,7 +246,8 @@ Cora's ring shows every state: on the PC as a floating ring, in the app as the c
 The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built in demo mode and served by a small separate Worker:
 
 - **The real thing where possible:** chat, voice in and out, study help, the interview with its coach and report card, weather, news, search, Wikipedia, currency, music, reminders and notes.
-- **Sample data where a stranger mustn't reach the owner's things:** the study website's numbers, mail, calendar, memories and a virtual phone. Each answer says so.
+- **General purpose, for anyone:** every tab works. Work is a live **website health check** (type any public address and get its status and response time; private and local addresses are refused) with sample sites and charts, and Music plays real songs from ready-made playlists or a search.
+- **Sample data where a stranger mustn't reach anything private:** mail, calendar, memories and a virtual phone. Each answer says so, and nothing in the demo belongs to a real person.
 - **Isolation:**
   - Your chat, interview, notes and reminders stay **in your browser**.
   - The demo runs in its own instance and can't read Cora's own data.
@@ -244,7 +263,7 @@ The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built
 | **Tools** | 46 agent tools, plus instant code paths for media, volume, apps and the time |
 | **Devices** | PC (Windows), Android phone and tablet, any browser and Telegram |
 | **Models** | 6 free providers, health-scored routing with fallback |
-| **Tests** | 324 automated tests (Vitest); every tool is tested against a faked provider reply |
+| **Tests** | 349 automated tests (Vitest); every tool is tested against a faked provider reply |
 | **Updates** | The PC and phone apps build in CI and install updates by themselves when you're away |
 | **Running cost** | ₹0 (free tiers only) |
 
@@ -261,6 +280,18 @@ The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built
 
 - **v1 (Nov 2026):** the cloud brain, the free-model router, the web app, the PC tray app and the Telegram bot, with study help, reminders, music and the daily brief.
 - **v2 (Dec 2026):** the Android app with widget and bubble, the spoken mock interview with its coach and report card, the study website's Work tab, Cora as Harvey's supervised sub-agent, and the public demo.
+- **v2.1 (late Dec 2026):** music shared with Harvey (one player across PC and phone, with a live progress line and volume), the interview rebuilt as a real mock interview (role first, then resume, technical and behavioural rounds, one model call a turn), full accessibility settings, and a general-purpose public demo with a live website health check.
+
+---
+
+## Setup
+
+The source is private; for reviewers with access, the setup is short:
+
+1. **Cloud:** `cd worker && npm install`, create the D1 database and KV namespace named in `wrangler.jsonc`, apply the migrations, add each provider key with `wrangler secret put` (names are listed in `.env.example`), then `npx wrangler deploy`.
+2. **Web app:** `cd app && npm install && npm run build` (the Worker serves it). `npm run build:demo` builds the public demo, deployed from `demo/`.
+3. **PC and phone apps:** built by GitHub Actions on every push that touches `tray/` or `android/`; both install updates by themselves.
+4. **Tests:** `cd worker && npx vitest run`.
 
 ---
 
