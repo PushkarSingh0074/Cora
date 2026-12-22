@@ -155,7 +155,7 @@ flowchart LR
         RT[Model router]
     end
     subgraph Models["Free model providers"]
-        G[Groq ×2]
+        G[Groq]
         GM[Gemini]
         CB[Cerebras]
         OR[OpenRouter / GitHub Models]
@@ -181,7 +181,7 @@ flowchart LR
 **A request's path:**
 
 1. **Instant answers.** Pause, next, volume, "open Notepad", the time and "take my interview" are handled by code in well under a second, with no model call.
-2. **Classification.** The request is sorted into a lane (fast, main, deep or private), so different kinds of work start on different accounts.
+2. **Classification.** The request is sorted into a lane (fast, main, deep or private), so different kinds of work start on different providers.
 3. **Picking tools.** Only the tool groups the request needs are offered, which keeps prompts small and answers fast.
 4. **The agent loop.** The model calls tools, Cora runs them and returns the results for a few steps, and the answer streams back word by word.
 5. **Honesty checks.** Cora never claims an action happened unless a tool result says so, and a tool call a model writes as text is caught and run instead of shown.
@@ -190,7 +190,7 @@ flowchart LR
 
 ## The model router
 
-Cora uses **only free model tiers**, across several providers and accounts. The router makes that dependable:
+Cora uses **only free model tiers**, with one account per provider; the other providers are the fallback. The router makes that dependable:
 
 - **Health scores:** speed, recent failures and quota use decide which model is tried first.
 - **Cooldowns:** a rate limit puts that model aside for exactly as long as the provider asks.
