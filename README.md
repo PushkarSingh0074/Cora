@@ -14,7 +14,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-React-3178C6?logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/PC%20app-Tauri%20%2F%20Rust-000000?logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/phone-Android%20%2F%20Kotlin-7F52FF?logo=kotlin&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-349%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-373%20passing-brightgreen)
 ![Cost](https://img.shields.io/badge/running%20cost-%E2%82%B90%20(free%20tiers)-brightgreen)
 
 </div>
@@ -120,7 +120,7 @@ The interview is Cora's strongest feature, and it works for anyone in the demo:
 - **One question at a time**, spoken aloud. Cora reacts briefly to your answer, then asks the next one, and digs deeper when an answer is vague ("Can you give a concrete example?").
 - **No repeats.** In the full Cora every question already asked is checked in code, both by wording and by topic, so it never asks about your daily routine three times; the demo keeps the list of asked questions in the interviewer's instructions.
 - **Answer coach.** While you think, a side panel suggests a strong answer and, after you reply, rates it 1 to 5 with one concrete tip.
-- **Strict report card.** Delivery is measured in code: words, speaking pace against the ideal 120 to 160 words a minute, filler words and stutters. Content, clarity, structure and confidence are scored by a model under a strict rubric where an average answer is 5 out of 10. You get a verdict and three things to fix.
+- **Strict report card.** Delivery is measured in code: words, speaking pace against the ideal 120 to 160 words a minute, filler words and stutters. Content, clarity, structure and confidence are scored by a model under a strict rubric where an average answer is 5 out of 10. You get a verdict and three things to fix. The card names the model that graded it: the main model is tried first and retried once if busy, and when a smaller model has to step in, the card says so.
 - **Hands-free.** It listens until a 3-second pause, re-listens if it heard nothing, and never starts recording after the report or an error. Typing is always an option.
 
 ---
@@ -234,10 +234,10 @@ Cora's ring shows every state: on the PC as a floating ring, in the app as the c
 
 [Harvey](https://github.com/PushkarSingh0074/Harvey) is the owner's main assistant; Cora is its sub-agent:
 
-- **Harvey supervises Cora over a private service binding** with a shared secret, never across the public internet.
+- **Harvey supervises Cora through a private entrance** that has no web address: only Harvey's service binding on the same Cloudflare account can reach it, with a shared secret, never across the public internet.
 - When Harvey is asked about the study website or interview practice, it **asks Cora** and answers from Cora's reply.
 - Harvey's **Cora tab** shows Cora's health (turns, failures, builds, devices, models) and its activity, with no message text.
-- **A wrong key is refused and logged** as a security event; after 10 wrong keys in a minute, Cora stops answering for that minute. Harvey reports these attempts.
+- **A wrong secret is refused and logged** as a security event. Cora's old public door for Harvey is closed, so wrong keys sent to the public site can never lock Harvey out.
 
 ---
 
@@ -263,7 +263,7 @@ The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built
 | **Tools** | 46 agent tools, plus instant code paths for media, volume, apps and the time |
 | **Devices** | PC (Windows), Android phone and tablet, any browser and Telegram |
 | **Models** | 6 free providers, health-scored routing with fallback |
-| **Tests** | 349 automated tests (Vitest); every tool is tested against a faked provider reply |
+| **Tests** | 373 automated tests (Vitest); every tool is tested against a faked provider reply |
 | **Updates** | The PC and phone apps build in CI and install updates by themselves when you're away |
 | **Running cost** | ₹0 (free tiers only) |
 
