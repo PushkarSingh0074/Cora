@@ -26,6 +26,7 @@
 ## Contents
 
 - [What Cora is](#what-cora-is)
+- [The problem it solves](#the-problem-it-solves)
 - [See it working](#see-it-working)
 - [What it can do](#what-it-can-do)
 - [Interview practice](#interview-practice)
@@ -36,6 +37,8 @@
 - [Security model](#security-model)
 - [Cora and Harvey](#cora-and-harvey)
 - [The live demo: how it stays safe](#the-live-demo-how-it-stays-safe)
+- [Test results](#test-results)
+- [Known limits](#known-limits)
 - [Numbers](#numbers)
 - [Tech stack](#tech-stack)
 - [History](#history)
@@ -56,6 +59,12 @@ Cora is a personal assistant built as a small system, not a chat window:
 Everything runs on **free tiers**: the cost of running Cora is ₹0.
 
 <p align="center"><img src="assets/home.png" alt="Cora's home screen: quick actions, an approval waiting, and the daily brief"/></p>
+
+---
+
+## The problem it solves
+
+A student preparing for exams and placements juggles study plans, mock interviews, mail, reminders and, here, a study website to run. Paid assistants cost money every month, and free chatbots forget everything, can't act and stop when one provider is busy. Cora puts all of it behind one voice on every device, remembers what matters, acts with approval, and keeps answering on free tiers alone by switching providers when one is busy.
 
 ---
 
@@ -152,13 +161,13 @@ flowchart LR
         D1[(D1<br/>messages, memories,<br/>tasks, audit)]
         KV[(KV<br/>settings, app builds)]
         CR[Cron, every minute<br/>reminders, brief, health,<br/>encrypted backups]
-        RT[Model router]
+        RT[Model router<br/>private text: Groq,<br/>Cerebras, Workers AI only]
     end
     subgraph Models["Free model providers"]
         G[Groq]
-        GM[Gemini]
+        GM[Gemini<br/>no private text]
         CB[Cerebras]
-        OR[OpenRouter / GitHub Models]
+        OR[OpenRouter / GitHub Models<br/>no private text]
         WA[Workers AI]
     end
     PP[Study website API]
@@ -175,13 +184,14 @@ flowchart LR
     DO --> RT
     RT --> G & GM & CB & OR & WA
     DO --> PP
-    HV -- private service binding,<br/>shared secret --> W
+    HV -- private entrance HarveyLink<br/>service binding, shared secret --> W
+    W -- music, service binding --> HV
 ```
 
 **A request's path:**
 
 1. **Instant answers.** Pause, next, volume, "open Notepad", the time and "take my interview" are handled by code in well under a second, with no model call.
-2. **Classification.** The request is sorted into a lane (fast, main, deep or private), so different kinds of work start on different providers.
+2. **Classification.** The request is sorted into a lane (fast, main, deep, private, background or grade), so different kinds of work start on different providers.
 3. **Picking tools.** Only the tool groups the request needs are offered, which keeps prompts small and answers fast.
 4. **The agent loop.** The model calls tools, Cora runs them and returns the results for a few steps, and the answer streams back word by word.
 5. **Honesty checks.** Cora never claims an action happened unless a tool result says so, and a tool call a model writes as text is caught and run instead of shown.
@@ -195,11 +205,24 @@ Cora uses **only free model tiers**, with one account per provider; the other pr
 - **Health scores:** speed, recent failures and quota use decide which model is tried first.
 - **Cooldowns:** a rate limit puts that model aside for exactly as long as the provider asks.
 - **Fallback:** one busy provider never fails a request; the next one answers.
-- **Private lane:** requests carrying memories or chat history only go to providers that don't train on prompts.
+- **Private lane:** requests carrying memories, chat history or mail only go to providers whose terms say they don't train on prompts (table below). If all of those are busy, Cora says so instead of using another provider.
 - **Background lane:** work done after a reply (chat summaries, saving facts, the answer coach) runs on Workers AI first, so it never competes with live answers for the shared free quotas.
 - **No call when code can answer:** the time, the date, sums like "15% of 2400", media keys and the interview's opening line never reach a model.
 - **Gemini thought signatures** are kept and sent back with tool calls.
 - **A model check** in the Control screen names any model a provider has retired.
+
+**One account per provider.** Each provider below has exactly one free account; the others are the fallback.
+
+| Provider | Models | Used for | Gets private text? |
+|---|---|---|---|
+| Groq | gpt-oss-120b, gpt-oss-20b, Whisper large-v3 | Most chat, interview, speech to text | **Yes** (terms: no training on API data) |
+| Cerebras | gpt-oss-120b | Fallback in most lanes, second choice for report cards | **Yes** (terms: no training on API data) |
+| Cloudflare Workers AI | Llama 3.3 | Background work, last fallback | **Yes** (Cloudflare doesn't train on customer content) |
+| Google Gemini (free tier) | 2.5 Pro, Flash, Flash-Lite | Hard questions, the public demo, last resort | **No** (free tier may use prompts to improve Google's products) |
+| OpenRouter (free model) | gpt-oss-20b | Main-lane fallback | **No** (some free hosts may train) |
+| GitHub Models | gpt-4.1 | Main and deep-lane fallback | **No** (not confirmed for this service) |
+
+<sub>Provider terms checked on 23 Dec 2026. "Private text" means memories, chat history, summaries and mail; it is checked by a test that fails if such a request ever reaches another provider.</sub>
 
 ---
 
@@ -225,7 +248,7 @@ Cora's ring shows every state: on the PC as a floating ring, in the app as the c
 - **Risk levels per tool**, decided by code, never by the model: *read* runs directly, *draft* prepares without sending, and *public* actions (sending mail, publishing a page) always raise an **approval card**.
 - **The untrusted-content rule.** Once a turn has read outside text (a web page, an email), sending and raw links are refused for the rest of that turn, so a page can't instruct Cora to act.
 - **No keys in code.** Every key is a platform secret; the repository holds names only.
-- **Encrypted backups** of the database, made by the cron job.
+- **Encrypted backups.** Every Sunday the data that matters (chats, memories, notes, tasks) is compressed, encrypted with AES-GCM and sent to the owner's private Telegram chat; a restore only adds missing rows. A restore into a test copy brought every row back identical.
 - **Audit log** of every turn and tool call, with time, outcome and duration.
 
 ---
@@ -238,6 +261,8 @@ Cora's ring shows every state: on the PC as a floating ring, in the app as the c
 - When Harvey is asked about the study website or interview practice, it **asks Cora** and answers from Cora's reply.
 - Harvey's **Cora tab** shows Cora's health (turns, failures, builds, devices, models) and its activity, with no message text.
 - **A wrong secret is refused and logged** as a security event. Cora's old public door for Harvey is closed, so wrong keys sent to the public site can never lock Harvey out.
+- **Cora calls Harvey** the same way for music, so both apps share one player, favourites and history.
+- **Not end-to-end encrypted.** The link never crosses the public internet and Cloudflare protects it in transit, but Cloudflare's own systems handle the requests in plain form, as with any Cloudflare Worker. Replaying a captured call isn't blocked by the link itself; capturing one would need access to the owner's Cloudflare account.
 
 ---
 
@@ -256,13 +281,37 @@ The [demo](https://cora-demo.cora-worker.workers.dev) is the **same app**, built
 
 ---
 
+## Test results
+
+| What was tested | Sample | Result |
+|---|---|---|
+| Automated tests (Vitest), no real provider called | 373 tests | **All pass** (23 Dec 2026) |
+| Private text never reaches a provider that may train | Every lane, all providers but one busy | Only Groq, Cerebras or Workers AI are called |
+| Harvey link | Wrong, missing, replayed and expired secrets; 10 wrong keys a minute; old door | Wrong or missing refused and logged; lockout can't reach the private entrance; old door refuses everything (410); replay and expiry **not** blocked (see limits) |
+| Interview report card vs answer quality | 30 made-up transcripts: 10 strong, 10 average, 10 weak | Average Cora score **8.2** strong (7.5–9.0), **5.7** average (5.0–7.2), **3.3** weak (2.5–4.0): the three levels never overlap |
+| Backup restore | Full copy of the backed-up tables, restored twice into an empty test database | Every row back, identical; the second restore added nothing |
+
+<sub>The 30 transcripts are our own test set and the scores are Cora's; they have **not yet been compared with a person's scores**, and they come from one grading run, so how much the scores change between runs is not measured yet.</sub>
+
+---
+
+## Known limits
+
+- **Free tiers run out.** On a busy day every free provider can be rate-limited; Cora retries for about a minute, then says "All my free providers are busy". Private requests have fewer providers to fall back on, so they hit this first.
+- **Report cards can come from a smaller model** when the main one stays busy; the card says so, and those scores are less exact.
+- **The Harvey link is not end-to-end encrypted** and doesn't block a replayed call; it relies on having no public address.
+- **One owner.** Sign-in allows a single Google account; it isn't built for several users.
+- **The demo** is limited to 10 minutes and 50 requests a visit, uses sample mail and memories, and keeps your data only in your browser.
+
+---
+
 ## Numbers
 
 | | |
 |---|---|
-| **Tools** | 46 agent tools, plus instant code paths for media, volume, apps and the time |
+| **Tools** | 48 agent tools, plus instant code paths for media, volume, apps and the time |
 | **Devices** | PC (Windows), Android phone and tablet, any browser and Telegram |
-| **Models** | 6 free providers, health-scored routing with fallback |
+| **Models** | 6 free providers, one account each, health-scored routing with fallback |
 | **Tests** | 373 automated tests (Vitest); every tool is tested against a faked provider reply |
 | **Updates** | The PC and phone apps build in CI and install updates by themselves when you're away |
 | **Running cost** | ₹0 (free tiers only) |
